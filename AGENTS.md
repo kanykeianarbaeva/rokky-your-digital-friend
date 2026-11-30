@@ -30,4 +30,5 @@ use the editor.
 <!-- LOVABLE:END -->
 
 - Timer/scene rules live in src/lib/pomodoro.ts with tests in src/test/pomodoro.test.ts — keeps logic testable apart from UI.
-- Task, egg count and language persist in localStorage key `rokky-state-v1`, read in useEffect — avoids SSR hydration mismatch.
+- Task, unlocked pets, bonus stars and language persist in localStorage key `rokky-state-v1`, read in useEffect — avoids SSR hydration mismatch.
+- Pet list and reward odds live in src/lib/collection.ts (tested in src/test/collection.test.ts); sprites map in src/components/rokky/sprites.ts.

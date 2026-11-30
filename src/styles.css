@@ -129,3 +129,7 @@
 @media (prefers-reduced-motion: reduce) { .animate-rokky, .animate-twinkle { animation: none; } }
 body { font-family: var(--font-sans); background-image: radial-gradient(circle at 20% 0%, oklch(0.3 0.12 280) 0, transparent 50%); }
 .pixelated { image-rendering: pixelated; }
+@keyframes egg-wobble { 0%,100% { transform: translateY(0) rotate(0); } 20% { transform: translateY(-14px) rotate(-12deg); } 40% { transform: translateY(0) rotate(10deg); } 60% { transform: translateY(-8px) rotate(-8deg); } 80% { transform: rotate(6deg); } }
+@keyframes pop-in { 0% { transform: scale(0.2); opacity: 0; } 70% { transform: scale(1.15); } 100% { transform: scale(1); opacity: 1; } }
+@utility animate-egg { animation: egg-wobble 0.9s steps(6) infinite; }
+@utility animate-pop { animation: pop-in 0.5s steps(5) both; }

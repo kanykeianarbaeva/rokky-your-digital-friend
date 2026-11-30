@@ -6,22 +6,28 @@ import tea from "@/assets/rokky_tea_break.png.asset.json";
 import victory from "@/assets/rokky_victory.png.asset.json";
 import { formatTime, modeSeconds, sceneFor, type Mode, type Scene } from "@/lib/pomodoro";
 import { playChime } from "./chime";
+import { BONUS_STARS, pickReward, STARTER, type Pet } from "@/lib/collection";
+import { Collection } from "./Collection";
+import { Reward } from "./Reward";
 
 type Lang = "en" | "ru";
 const T = {
-  en: { tag: "your digital friend", task: "Focus Task", placeholder: "What are we working on?", complete: "Complete Task", done: "Done", focus: "Focus", short: "Short Break", long: "Long Break", start: "Start", pause: "Pause", reset: "Reset", help: "Struggling to focus? Break the task into steps with Rokky", helpBtn: "Ask Rokky", menu: "Menu", lang: "Language", collection: "Egg collection", eggs: "Eggs hatched", scenes: { idle: "Rokky is waiting for you", studying: "Rokky is studying with you", break: "Tea time! Rest a bit", victory: "Victory! You earned an egg!" }, aiTitle: "Rokky's step helper", aiBody: "Soon Rokky will split your task into tiny steps. For now, try: 1) define the very first action, 2) do it for 25 minutes, 3) take a break.", close: "Close" },
-  ru: { tag: "твой цифровой друг", task: "Текущая задача", placeholder: "Над чем работаем?", complete: "Завершить задачу", done: "Выполнено", focus: "Фокус", short: "Короткий перерыв", long: "Длинный перерыв", start: "Старт", pause: "Пауза", reset: "Сброс", help: "Трудности с фокусом? Разбей задачу на шаги с Рокки", helpBtn: "Спросить Рокки", menu: "Меню", lang: "Язык", collection: "Коллекция яиц", eggs: "Собрано яиц", scenes: { idle: "Рокки ждёт тебя", studying: "Рокки учится вместе с тобой", break: "Время чая! Отдохни", victory: "Победа! Ты получил яйцо!" }, aiTitle: "Помощник Рокки", aiBody: "Скоро Рокки сам разобьёт задачу на маленькие шаги. А пока: 1) определи самое первое действие, 2) делай его 25 минут, 3) сделай перерыв.", close: "Закрыть" },
+  en: { tag: "your digital friend", task: "Focus Task", placeholder: "What are we working on?", complete: "Complete Task", done: "Done", focus: "Focus", short: "Short Break", long: "Long Break", start: "Start", pause: "Pause", reset: "Reset", help: "Struggling to focus? Break the task into steps with Rokky", helpBtn: "Ask Rokky", menu: "Menu", lang: "Language", collection: "Egg collection", eggs: "Eggs hatched", scenes: { idle: "Rokky is waiting for you", studying: "Rokky is studying with you", break: "Tea time! Rest a bit", victory: "Victory! You earned an egg!" }, coll: { title: "My Collection", opened: "Unlocked", close: "Close", locked: "Locked", unlocked: "Unlocked", stars: "stars", rarity: { common: "Common", rare: "Rare", legendary: "Legendary" } }, reward: { title: "Reward!", hatching: "The egg is hatching...", hatched: "New friend:", bonus: "Everyone is home! Bonus stars!", ok: "Yay!", rarity: { common: "Common", rare: "Rare", legendary: "Legendary" } }, aiTitle: "Rokky's step helper", aiBody: "Soon Rokky will split your task into tiny steps. For now, try: 1) define the very first action, 2) do it for 25 minutes, 3) take a break.", close: "Close" },
+  ru: { tag: "твой цифровой друг", task: "Текущая задача", placeholder: "Над чем работаем?", complete: "Завершить задачу", done: "Выполнено", focus: "Фокус", short: "Короткий перерыв", long: "Длинный перерыв", start: "Старт", pause: "Пауза", reset: "Сброс", help: "Трудности с фокусом? Разбей задачу на шаги с Рокки", helpBtn: "Спросить Рокки", menu: "Меню", lang: "Язык", collection: "Коллекция яиц", eggs: "Собрано яиц", scenes: { idle: "Рокки ждёт тебя", studying: "Рокки учится вместе с тобой", break: "Время чая! Отдохни", victory: "Победа! Ты получил яйцо!" }, coll: { title: "Коллекция", opened: "Открыто", close: "Закрыть", locked: "Заблокирован", unlocked: "Открыт", stars: "звёзд", rarity: { common: "Обычные", rare: "Редкие", legendary: "Легендарные" } }, reward: { title: "Награда!", hatching: "Яйцо вылупляется...", hatched: "Новый друг:", bonus: "Все уже дома! Бонусные звёзды!", ok: "Ура!", rarity: { common: "Обычный", rare: "Редкий", legendary: "Легендарный" } }, aiTitle: "Помощник Рокки", aiBody: "Скоро Рокки сам разобьёт задачу на маленькие шаги. А пока: 1) определи самое первое действие, 2) делай его 25 минут, 3) сделай перерыв.", close: "Закрыть" },
 } as const;
 
 const SPRITES: Record<Scene, string> = { idle: idle.url, studying: studying.url, break: tea.url, victory: victory.url };
 const STORE = "rokky-state-v1";
-type Saved = { title: string; done: boolean; eggs: number; lang: Lang };
+type Saved = { title: string; done: boolean; unlocked: string[]; stars: number; lang: Lang };
 
 export function RokkyApp() {
   const [lang, setLang] = useState<Lang>("ru");
   const [title, setTitle] = useState("");
   const [done, setDone] = useState(false);
-  const [eggs, setEggs] = useState(0);
+  const [unlocked, setUnlocked] = useState<string[]>([STARTER]);
+  const [stars, setStars] = useState(0);
+  const [coll, setColl] = useState(false);
+  const [reward, setReward] = useState<{ pet: Pet | null; n: number } | null>(null);
   const [loaded, setLoaded] = useState(false);
   const [mode, setMode] = useState<Mode>("focus");
   const [left, setLeft] = useState(modeSeconds("focus"));
@@ -35,21 +41,26 @@ export function RokkyApp() {
   useEffect(() => {
     try {
       const s = JSON.parse(localStorage.getItem(STORE) ?? "null") as Partial<Saved> | null;
-      if (s) { setTitle(s.title ?? ""); setDone(!!s.done); setEggs(s.eggs ?? 0); if (s.lang) setLang(s.lang); }
+      if (s) { setTitle(s.title ?? ""); setDone(!!s.done); if (Array.isArray(s.unlocked)) setUnlocked(Array.from(new Set([STARTER, ...s.unlocked]))); setStars(s.stars ?? 0); if (s.lang) setLang(s.lang); }
     } catch { /* ignore */ }
     setLoaded(true);
   }, []);
   useEffect(() => {
-    if (loaded) localStorage.setItem(STORE, JSON.stringify({ title, done, eggs, lang } satisfies Saved));
-  }, [title, done, eggs, lang, loaded]);
+    if (loaded) localStorage.setItem(STORE, JSON.stringify({ title, done, unlocked, stars, lang } satisfies Saved));
+  }, [title, done, unlocked, stars, lang, loaded]);
 
+  const unlockedRef = useRef(unlocked);
+  unlockedRef.current = unlocked;
+  const giveReward = useCallback(() => {
+    setReward((cur) => cur ?? { pet: pickReward(unlockedRef.current), n: Date.now() });
+  }, []);
   const end = useRef<number>(0);
   useEffect(() => {
     if (!running) return;
     end.current = Date.now() + left * 1000;
     const id = setInterval(() => {
       const r = Math.round((end.current - Date.now()) / 1000);
-      if (r <= 0) { setLeft(0); setRunning(false); playChime(); } else setLeft(r);
+      if (r <= 0) { setLeft(0); setRunning(false); playChime(); if (mode === "focus") giveReward(); } else setLeft(r);
     }, 250);
     return () => clearInterval(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -60,9 +71,15 @@ export function RokkyApp() {
   const switchMode = (m: Mode) => { setMode(m); setRunning(false); setLeft(modeSeconds(m)); setWin(false); };
   const reset = () => { setRunning(false); setLeft(modeSeconds(mode)); };
   const complete = useCallback(() => {
-    setDone(true); setWin(true); setEggs((e) => e + 1); setConfetti((c) => c + 1); playChime();
-    setTimeout(() => setWin(false), 5000);
-  }, []);
+    setDone(true); setWin(true); setRunning(false); giveReward();
+    setTimeout(() => setWin(false), 6000);
+  }, [giveReward]);
+  const onHatch = () => {
+    setConfetti((c) => c + 1);
+    const p = reward?.pet;
+    if (p) setUnlocked((u) => (u.includes(p.id) ? u : [...u, p.id]));
+    else setStars((s) => s + BONUS_STARS);
+  };
   const scene = sceneFor(mode, running, win);
 
   return (
@@ -77,8 +94,8 @@ export function RokkyApp() {
           </div>
         </div>
         <div className="relative flex shrink-0 items-center gap-2">
-          <button aria-label={t.collection} title={t.collection} className="pixel-btn flex h-11 items-center gap-1 bg-card px-3 font-pixel text-accent">
-            <Egg className="size-5" /><span>{eggs}</span>
+          <button aria-label={t.collection} title={t.collection} onClick={() => setColl(true)} className="pixel-btn flex h-11 items-center gap-1 bg-card px-3 font-pixel text-accent">
+            <Egg className="size-5" /><span>{unlocked.length}</span>
           </button>
           <button aria-label={t.menu} onClick={() => setMenu((m) => !m)} className="pixel-btn grid size-11 place-items-center bg-primary text-primary-foreground"><Menu className="size-5" /></button>
           {menu && (
@@ -134,6 +151,8 @@ export function RokkyApp() {
         </section>
       </main>
 
+      {coll && <Collection unlocked={unlocked} stars={stars} t={t.coll} onClose={() => setColl(false)} />}
+      {reward && <Reward key={reward.n} pet={reward.pet} bonus={BONUS_STARS} victoryUrl={victory.url} t={t.reward} onClose={() => setReward(null)} onHatch={onHatch} />}
       {ai && (
         <div className="fixed inset-0 z-40 grid place-items-center bg-background/80 p-4" onClick={() => setAi(false)}>
           <div role="dialog" aria-label={t.aiTitle} className="pixel-box w-full max-w-md bg-card p-6" onClick={(e) => e.stopPropagation()}>
