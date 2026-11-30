@@ -28,3 +28,6 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+- Timer/scene rules live in src/lib/pomodoro.ts with tests in src/test/pomodoro.test.ts — keeps logic testable apart from UI.
+- Task, egg count and language persist in localStorage key `rokky-state-v1`, read in useEffect — avoids SSR hydration mismatch.
