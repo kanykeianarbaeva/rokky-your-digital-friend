@@ -9,6 +9,7 @@ import { playChime } from "./chime";
 import { BONUS_STARS, pickReward, STARTER, type Pet } from "@/lib/collection";
 import { Collection } from "./Collection";
 import { Reward } from "./Reward";
+import { StepHelper } from "./StepHelper";
 
 type Lang = "en" | "ru";
 const T = {
@@ -153,17 +154,7 @@ export function RokkyApp() {
 
       {coll && <Collection unlocked={unlocked} stars={stars} t={t.coll} onClose={() => setColl(false)} />}
       {reward && <Reward key={reward.n} pet={reward.pet} bonus={BONUS_STARS} victoryUrl={victory.url} t={t.reward} onClose={() => setReward(null)} onHatch={onHatch} />}
-      {ai && (
-        <div className="fixed inset-0 z-40 grid place-items-center bg-background/80 p-4" onClick={() => setAi(false)}>
-          <div role="dialog" aria-label={t.aiTitle} className="pixel-box w-full max-w-md bg-card p-6" onClick={(e) => e.stopPropagation()}>
-            <div className="mb-4 flex items-center justify-between gap-3">
-              <h3 className="font-pixel text-xl text-primary">{t.aiTitle}</h3>
-              <button aria-label={t.close} onClick={() => setAi(false)} className="pixel-btn grid size-9 place-items-center bg-muted"><X className="size-4" /></button>
-            </div>
-            <p className="leading-relaxed">{t.aiBody}</p>
-          </div>
-        </div>
-      )}
+      {ai && <StepHelper lang={lang} initial={title} onClose={() => setAi(false)} onPick={(step) => { setTitle(step); setDone(false); switchMode("focus"); setAi(false); }} />}
     </div>
   );
 }

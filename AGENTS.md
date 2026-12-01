@@ -32,3 +32,4 @@ use the editor.
 - Timer/scene rules live in src/lib/pomodoro.ts with tests in src/test/pomodoro.test.ts — keeps logic testable apart from UI.
 - Task, unlocked pets, bonus stars and language persist in localStorage key `rokky-state-v1`, read in useEffect — avoids SSR hydration mismatch.
 - Pet list and reward odds live in src/lib/collection.ts (tested in src/test/collection.test.ts); sprites map in src/components/rokky/sprites.ts.
+- AI step helper: server fn src/lib/steps.functions.ts (gateway SDK, openai/gpt-6-astra, structured JSON) — keeps prompts and key server-side.
