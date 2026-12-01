@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Egg, Menu, Heart, Play, Pause, RotateCcw, Sparkles, X, Check } from "lucide-react";
+import { Egg, Menu, Heart, Play, Pause, RotateCcw, Sparkles, X, Check, Lock } from "lucide-react";
 import idle from "@/assets/rokky_idle_blueberry.png.asset.json";
 import studying from "@/assets/rokky_studying.png.asset.json";
 import tea from "@/assets/rokky_tea_break.png.asset.json";
 import victory from "@/assets/rokky_victory.png.asset.json";
 import { formatTime, modeSeconds, sceneFor, type Mode, type Scene } from "@/lib/pomodoro";
-import { playChime } from "./chime";
+import { playChime, playStep } from "./chime";
+import { completeStep, doneCount, makePlan, type Plan } from "@/lib/plan";
 import { BONUS_STARS, pickReward, STARTER, type Pet } from "@/lib/collection";
 import { Collection } from "./Collection";
 import { Reward } from "./Reward";
@@ -13,13 +14,13 @@ import { StepHelper } from "./StepHelper";
 
 type Lang = "en" | "ru";
 const T = {
-  en: { tag: "your digital friend", task: "Focus Task", placeholder: "What are we working on?", complete: "Complete Task", done: "Done", focus: "Focus", short: "Short Break", long: "Long Break", start: "Start", pause: "Pause", reset: "Reset", help: "Struggling to focus? Break the task into steps with Rokky", helpBtn: "Ask Rokky", menu: "Menu", lang: "Language", collection: "Egg collection", eggs: "Eggs hatched", scenes: { idle: "Rokky is waiting for you", studying: "Rokky is studying with you", break: "Tea time! Rest a bit", victory: "Victory! You earned an egg!" }, coll: { title: "My Collection", opened: "Unlocked", close: "Close", locked: "Locked", unlocked: "Unlocked", stars: "stars", rarity: { common: "Common", rare: "Rare", legendary: "Legendary" } }, reward: { title: "Reward!", hatching: "The egg is hatching...", hatched: "New friend:", bonus: "Everyone is home! Bonus stars!", ok: "Yay!", rarity: { common: "Common", rare: "Rare", legendary: "Legendary" } }, aiTitle: "Rokky's step helper", aiBody: "Soon Rokky will split your task into tiny steps. For now, try: 1) define the very first action, 2) do it for 25 minutes, 3) take a break.", close: "Close" },
-  ru: { tag: "твой цифровой друг", task: "Текущая задача", placeholder: "Над чем работаем?", complete: "Завершить задачу", done: "Выполнено", focus: "Фокус", short: "Короткий перерыв", long: "Длинный перерыв", start: "Старт", pause: "Пауза", reset: "Сброс", help: "Трудности с фокусом? Разбей задачу на шаги с Рокки", helpBtn: "Спросить Рокки", menu: "Меню", lang: "Язык", collection: "Коллекция яиц", eggs: "Собрано яиц", scenes: { idle: "Рокки ждёт тебя", studying: "Рокки учится вместе с тобой", break: "Время чая! Отдохни", victory: "Победа! Ты получил яйцо!" }, coll: { title: "Коллекция", opened: "Открыто", close: "Закрыть", locked: "Заблокирован", unlocked: "Открыт", stars: "звёзд", rarity: { common: "Обычные", rare: "Редкие", legendary: "Легендарные" } }, reward: { title: "Награда!", hatching: "Яйцо вылупляется...", hatched: "Новый друг:", bonus: "Все уже дома! Бонусные звёзды!", ok: "Ура!", rarity: { common: "Обычный", rare: "Редкий", legendary: "Легендарный" } }, aiTitle: "Помощник Рокки", aiBody: "Скоро Рокки сам разобьёт задачу на маленькие шаги. А пока: 1) определи самое первое действие, 2) делай его 25 минут, 3) сделай перерыв.", close: "Закрыть" },
+  en: { tag: "your digital friend", task: "Focus Task", placeholder: "What are we working on?", complete: "Complete Task", done: "Done", focus: "Focus", short: "Short Break", long: "Long Break", start: "Start", pause: "Pause", reset: "Reset", help: "Struggling to focus? Break the task into steps with Rokky", helpBtn: "Ask Rokky", menu: "Menu", lang: "Language", collection: "Egg collection", eggs: "Eggs hatched", scenes: { idle: "Rokky is waiting for you", studying: "Rokky is studying with you", break: "Tea time! Rest a bit", victory: "Victory! You earned an egg!" }, coll: { title: "My Collection", opened: "Unlocked", close: "Close", locked: "Locked", unlocked: "Unlocked", stars: "stars", rarity: { common: "Common", rare: "Rare", legendary: "Legendary" } }, reward: { title: "Reward!", hatching: "The egg is hatching...", hatched: "New friend:", bonus: "Everyone is home! Bonus stars!", ok: "Yay!", rarity: { common: "Common", rare: "Rare", legendary: "Legendary" } }, goal: "Goal", stepOf: (x: number, y: number) => `Step ${x} of ${y}`, stepDone: "Complete step", allDone: "Complete whole task", resetPlan: "Reset plan", now: "Now:", aiTitle: "Rokky's step helper", aiBody: "Soon Rokky will split your task into tiny steps. For now, try: 1) define the very first action, 2) do it for 25 minutes, 3) take a break.", close: "Close" },
+  ru: { tag: "твой цифровой друг", task: "Текущая задача", placeholder: "Над чем работаем?", complete: "Завершить задачу", done: "Выполнено", focus: "Фокус", short: "Короткий перерыв", long: "Длинный перерыв", start: "Старт", pause: "Пауза", reset: "Сброс", help: "Трудности с фокусом? Разбей задачу на шаги с Рокки", helpBtn: "Спросить Рокки", menu: "Меню", lang: "Язык", collection: "Коллекция яиц", eggs: "Собрано яиц", scenes: { idle: "Рокки ждёт тебя", studying: "Рокки учится вместе с тобой", break: "Время чая! Отдохни", victory: "Победа! Ты получил яйцо!" }, coll: { title: "Коллекция", opened: "Открыто", close: "Закрыть", locked: "Заблокирован", unlocked: "Открыт", stars: "звёзд", rarity: { common: "Обычные", rare: "Редкие", legendary: "Легендарные" } }, reward: { title: "Награда!", hatching: "Яйцо вылупляется...", hatched: "Новый друг:", bonus: "Все уже дома! Бонусные звёзды!", ok: "Ура!", rarity: { common: "Обычный", rare: "Редкий", legendary: "Легендарный" } }, goal: "Цель", stepOf: (x: number, y: number) => `Шаг ${x} из ${y}`, stepDone: "Завершить шаг", allDone: "Завершить всю задачу", resetPlan: "Сбросить план", now: "Сейчас:", aiTitle: "Помощник Рокки", aiBody: "Скоро Рокки сам разобьёт задачу на маленькие шаги. А пока: 1) определи самое первое действие, 2) делай его 25 минут, 3) сделай перерыв.", close: "Закрыть" },
 } as const;
 
 const SPRITES: Record<Scene, string> = { idle: idle.url, studying: studying.url, break: tea.url, victory: victory.url };
 const STORE = "rokky-state-v1";
-type Saved = { title: string; done: boolean; unlocked: string[]; stars: number; lang: Lang };
+type Saved = { title: string; done: boolean; unlocked: string[]; stars: number; lang: Lang; plan?: Plan | null };
 
 export function RokkyApp() {
   const [lang, setLang] = useState<Lang>("ru");
@@ -27,6 +28,7 @@ export function RokkyApp() {
   const [done, setDone] = useState(false);
   const [unlocked, setUnlocked] = useState<string[]>([STARTER]);
   const [stars, setStars] = useState(0);
+  const [plan, setPlan] = useState<Plan | null>(null);
   const [coll, setColl] = useState(false);
   const [reward, setReward] = useState<{ pet: Pet | null; n: number } | null>(null);
   const [loaded, setLoaded] = useState(false);
@@ -42,13 +44,13 @@ export function RokkyApp() {
   useEffect(() => {
     try {
       const s = JSON.parse(localStorage.getItem(STORE) ?? "null") as Partial<Saved> | null;
-      if (s) { setTitle(s.title ?? ""); setDone(!!s.done); if (Array.isArray(s.unlocked)) setUnlocked(Array.from(new Set([STARTER, ...s.unlocked]))); setStars(s.stars ?? 0); if (s.lang) setLang(s.lang); }
+      if (s) { setTitle(s.title ?? ""); setDone(!!s.done); if (Array.isArray(s.unlocked)) setUnlocked(Array.from(new Set([STARTER, ...s.unlocked]))); setStars(s.stars ?? 0); if (s.lang) setLang(s.lang); if (s.plan && Array.isArray(s.plan.steps) && s.plan.steps.length) setPlan(s.plan); }
     } catch { /* ignore */ }
     setLoaded(true);
   }, []);
   useEffect(() => {
-    if (loaded) localStorage.setItem(STORE, JSON.stringify({ title, done, unlocked, stars, lang } satisfies Saved));
-  }, [title, done, unlocked, stars, lang, loaded]);
+    if (loaded) localStorage.setItem(STORE, JSON.stringify({ title, done, unlocked, stars, lang, plan } satisfies Saved));
+  }, [title, done, unlocked, stars, lang, plan, loaded]);
 
   const unlockedRef = useRef(unlocked);
   unlockedRef.current = unlocked;
@@ -75,6 +77,20 @@ export function RokkyApp() {
     setDone(true); setWin(true); setRunning(false); giveReward();
     setTimeout(() => setWin(false), 6000);
   }, [giveReward]);
+  const finishStep = () => {
+    if (!plan) return;
+    const r = completeStep(plan);
+    setPlan(r.plan);
+    if (r.finished) complete();
+    else { playStep(); switchMode("focus"); }
+  };
+  const finishAll = () => {
+    if (!plan) return;
+    setPlan({ ...plan, steps: plan.steps.map((s) => ({ ...s, done: true })) });
+    complete();
+  };
+  const pickStep = (i: number) => { if (plan) { setPlan({ ...plan, active: i }); switchMode("focus"); } };
+  const activeStep = plan?.steps[plan.active];
   const onHatch = () => {
     setConfetti((c) => c + 1);
     const p = reward?.pet;
@@ -114,6 +130,35 @@ export function RokkyApp() {
 
       <main className="mx-auto grid max-w-6xl gap-6 px-4 pb-10 lg:grid-cols-[1fr_1.4fr_1fr]">
         <section className="pixel-box order-2 flex flex-col gap-4 bg-card p-5 lg:order-1">
+{plan ? (<>
+          <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-2">
+            <div className="pixel-box min-w-0 bg-background px-3 py-2">
+              <p className="font-pixel text-xs text-muted-foreground">{t.goal}</p>
+              <p className="break-words font-bold text-secondary">{title}</p>
+            </div>
+            <button aria-label={t.resetPlan} title={t.resetPlan} onClick={() => { setPlan(null); setDone(false); }} className="pixel-btn grid size-9 shrink-0 place-items-center bg-muted"><X className="size-4" /></button>
+          </div>
+          <div>
+            <p className="mb-1 font-pixel text-sm text-primary">{t.stepOf(Math.min(doneCount(plan) + 1, plan.steps.length), plan.steps.length)}</p>
+            <div className="pixel-box h-5 bg-background p-0.5"><div className="h-full bg-accent transition-all" style={{ width: `${(doneCount(plan) / plan.steps.length) * 100}%` }} /></div>
+          </div>
+          <ol className="flex flex-col gap-2">
+            {plan.steps.map((st, i) => {
+              const on = i === plan.active && !st.done;
+              return (
+                <li key={i}><button onClick={() => pickStep(i)} aria-current={on ? "step" : undefined} className={`pixel-btn grid w-full grid-cols-[auto_minmax(0,1fr)] items-center gap-2 px-2 py-2 text-left ${on ? "bg-primary text-primary-foreground" : st.done ? "bg-muted" : "bg-muted opacity-60"}`}>
+                  <span className={`grid size-6 place-items-center border-[3px] border-border ${st.done ? "bg-accent text-accent-foreground" : "bg-background"}`}>{st.done ? <Check className="size-3.5" strokeWidth={4} /> : on ? <span className="font-display text-[10px] text-primary">{i + 1}</span> : <Lock className="size-3 text-muted-foreground" />}</span>
+                  <span className={`min-w-0 break-words text-sm font-semibold ${st.done ? "text-muted-foreground line-through" : ""}`}>{st.title}</span>
+                </button></li>
+              );
+            })}
+          </ol>
+          <div className="mt-auto grid gap-2">
+            <button onClick={finishStep} disabled={done} className="pixel-btn bg-secondary px-4 py-3 font-pixel text-lg text-secondary-foreground disabled:opacity-50">{t.stepDone}</button>
+            <button onClick={finishAll} disabled={done} className="pixel-btn bg-muted px-4 py-2 font-pixel text-sm disabled:opacity-50">{t.allDone}</button>
+            <button onClick={() => { setPlan(null); setDone(false); }} className="font-pixel text-sm text-muted-foreground underline">{t.resetPlan}</button>
+          </div>
+          </>) : (<>
           <h2 className="font-pixel text-xl text-secondary">{t.task}</h2>
           <input value={title} onChange={(e) => { setTitle(e.target.value); setDone(false); }} placeholder={t.placeholder}
             className="border-[3px] border-border bg-muted px-3 py-2.5 font-semibold outline-hidden placeholder:text-muted-foreground focus:bg-input" />
@@ -122,6 +167,7 @@ export function RokkyApp() {
             <span className={done ? "text-muted-foreground line-through" : ""}>{title || t.placeholder}</span>
           </label>
           <button onClick={complete} disabled={!title.trim()} className="pixel-btn mt-auto bg-secondary px-4 py-3 font-pixel text-lg text-secondary-foreground disabled:opacity-50">{t.complete}</button>
+          </>)}
         </section>
 
         <section className="pixel-box relative order-1 flex min-h-[380px] flex-col items-center justify-end overflow-hidden bg-[linear-gradient(180deg,var(--card),var(--background))] p-5 lg:order-2">
@@ -139,6 +185,7 @@ export function RokkyApp() {
             ))}
           </div>
           <div className="pixel-box bg-background py-8 text-center font-display text-4xl tracking-widest text-accent sm:text-5xl lg:text-4xl xl:text-5xl" aria-live="polite">{formatTime(left)}</div>
+          {plan && activeStep && !activeStep.done && <p className="pixel-box bg-primary px-3 py-2 text-center font-semibold text-primary-foreground"><span className="font-pixel">{t.now}</span> {activeStep.title}</p>}
           <div className="grid grid-cols-3 gap-2">
             <button onClick={() => { if (left === 0) setLeft(modeSeconds(mode)); setWin(false); setRunning(true); }} disabled={running} className="pixel-btn flex flex-col items-center gap-1 bg-accent py-3 font-pixel text-accent-foreground disabled:opacity-50"><Play className="size-5" />{t.start}</button>
             <button onClick={() => setRunning(false)} disabled={!running} className="pixel-btn flex flex-col items-center gap-1 bg-secondary py-3 font-pixel text-secondary-foreground disabled:opacity-50"><Pause className="size-5" />{t.pause}</button>
@@ -154,7 +201,7 @@ export function RokkyApp() {
 
       {coll && <Collection unlocked={unlocked} stars={stars} t={t.coll} onClose={() => setColl(false)} />}
       {reward && <Reward key={reward.n} pet={reward.pet} bonus={BONUS_STARS} victoryUrl={victory.url} t={t.reward} onClose={() => setReward(null)} onHatch={onHatch} />}
-      {ai && <StepHelper lang={lang} initial={title} onClose={() => setAi(false)} onPick={(step) => { setTitle(step); setDone(false); switchMode("focus"); setAi(false); }} />}
+      {ai && <StepHelper lang={lang} initial={title} onClose={() => setAi(false)} onPick={(goal, steps, idx) => { setTitle(goal || steps[idx] || ""); setPlan(makePlan(steps, idx)); setDone(false); switchMode("focus"); setAi(false); }} />}
     </div>
   );
 }

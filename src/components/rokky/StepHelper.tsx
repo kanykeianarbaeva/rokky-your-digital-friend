@@ -6,13 +6,13 @@ import { breakIntoSteps, type StepPlan } from "@/lib/steps.functions";
 
 type Lang = "en" | "ru";
 const L = {
-  en: { title: "Ask Rokky for help", q: "What task do you need to tackle?", ph: "e.g. “Prepare for the exam” or “Build the website layout”", diff: "Difficulty", imp: "Importance", d: { easy: "Easy", medium: "Medium", hard: "Hard" }, i: { normal: "Normal", important: "Important", urgent: "Urgent" }, go: "Break into steps with Rokky", thinking: "Rokky is thinking...", take: "Take into focus", step: "Quest", close: "Close", err: { busy: "Rokky is a bit busy, try again in a moment.", credits: "AI credits ran out for this app.", failed: "Rokky couldn't make a plan. Try again." } },
-  ru: { title: "Помощник Рокки", q: "Какую задачу нужно решить?", ph: "например, «Подготовиться к экзамену» или «Сверстать макет сайта»", diff: "Сложность", imp: "Важность", d: { easy: "Лёгкая", medium: "Средняя", hard: "Сложная" }, i: { normal: "Обычная", important: "Важная", urgent: "Срочно" }, go: "Разбить на шаги с Рокки", thinking: "Рокки думает...", take: "Взять в фокус", step: "Квест", close: "Закрыть", err: { busy: "Рокки немного занят, попробуй чуть позже.", credits: "Закончились AI-кредиты приложения.", failed: "Рокки не смог составить план. Попробуй ещё раз." } },
+  en: { title: "Ask Rokky for help", q: "What task do you need to tackle?", ph: "e.g. “Prepare for the exam” or “Build the website layout”", diff: "Difficulty", imp: "Importance", d: { easy: "Easy", medium: "Medium", hard: "Hard" }, i: { normal: "Normal", important: "Important", urgent: "Urgent" }, go: "Break into steps with Rokky", thinking: "Rokky is thinking...", take: "Take into focus", all: "Apply the whole plan", step: "Quest", close: "Close", err: { busy: "Rokky is a bit busy, try again in a moment.", credits: "AI credits ran out for this app.", failed: "Rokky couldn't make a plan. Try again." } },
+  ru: { title: "Помощник Рокки", q: "Какую задачу нужно решить?", ph: "например, «Подготовиться к экзамену» или «Сверстать макет сайта»", diff: "Сложность", imp: "Важность", d: { easy: "Лёгкая", medium: "Средняя", hard: "Сложная" }, i: { normal: "Обычная", important: "Важная", urgent: "Срочно" }, go: "Разбить на шаги с Рокки", thinking: "Рокки думает...", take: "Взять в фокус", all: "Применить весь план", step: "Квест", close: "Закрыть", err: { busy: "Рокки немного занят, попробуй чуть позже.", credits: "Закончились AI-кредиты приложения.", failed: "Рокки не смог составить план. Попробуй ещё раз." } },
 } as const;
 type Diff = "easy" | "medium" | "hard";
 type Imp = "normal" | "important" | "urgent";
 
-export function StepHelper({ lang, initial, onClose, onPick }: { lang: Lang; initial: string; onClose: () => void; onPick: (s: string) => void }) {
+export function StepHelper({ lang, initial, onClose, onPick }: { lang: Lang; initial: string; onClose: () => void; onPick: (goal: string, steps: string[], index: number) => void }) {
   const t = L[lang];
   const run = useServerFn(breakIntoSteps);
   const [task, setTask] = useState(initial);
@@ -68,9 +68,10 @@ export function StepHelper({ lang, initial, onClose, onPick }: { lang: Lang; ini
                   <p className="font-bold">{s.title}</p>
                   <p className="text-sm text-muted-foreground">{s.detail}</p>
                 </div>
-                <button onClick={() => onPick(s.title)} className="pixel-btn col-span-2 flex items-center justify-center gap-1 bg-primary px-3 py-2 font-pixel text-sm text-primary-foreground sm:col-span-1"><Target className="size-4" />{t.take}</button>
+                <button onClick={() => onPick(task.trim(), plan.steps.map((x) => x.title), i)} className="pixel-btn col-span-2 flex items-center justify-center gap-1 bg-primary px-3 py-2 font-pixel text-sm text-primary-foreground sm:col-span-1"><Target className="size-4" />{t.take}</button>
               </div>
             ))}
+            <button onClick={() => onPick(task.trim(), plan.steps.map((x) => x.title), 0)} className="pixel-btn bg-accent px-4 py-3 font-pixel text-lg text-accent-foreground">{t.all}</button>
           </div>
         )}
       </div>
