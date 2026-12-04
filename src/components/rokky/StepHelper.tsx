@@ -43,19 +43,19 @@ export function StepHelper({ lang, initial, onClose, onPick }: { lang: Lang; ini
         <div className="grid gap-4 sm:grid-cols-[1.2fr_1fr]">
           <label className="flex flex-col gap-2">
             <span className="font-pixel text-secondary">{t.q}</span>
-            <textarea value={task} onChange={(e) => setTask(e.target.value)} placeholder={t.ph} maxLength={500} rows={5}
+            <textarea value={task} onChange={(e) => { setTask(e.target.value); setPlan(null); }} placeholder={t.ph} maxLength={500} rows={5}
               className="min-h-28 resize-none border-[3px] border-border bg-muted px-3 py-2 font-semibold outline-hidden placeholder:text-muted-foreground focus:bg-input" />
           </label>
           <div className="flex flex-col gap-3">
             <p className="font-pixel text-muted-foreground">{t.diff}</p>
-            <div className="flex flex-wrap gap-2">{(["easy", "medium", "hard"] as const).map((d) => <button key={d} aria-pressed={difficulty === d} onClick={() => setDiff(d)} className={chip(difficulty === d)}>{t.d[d]}</button>)}</div>
+            <div className="flex flex-wrap gap-2">{(["easy", "medium", "hard"] as const).map((d) => <button key={d} aria-pressed={difficulty === d} onClick={() => { setDiff(d); setPlan(null); }} className={chip(difficulty === d)}>{t.d[d]}</button>)}</div>
             <p className="font-pixel text-muted-foreground">{t.imp}</p>
-            <div className="flex flex-wrap gap-2">{(["normal", "important", "urgent"] as const).map((i) => <button key={i} aria-pressed={importance === i} onClick={() => setImp(i)} className={chip(importance === i)}>{t.i[i]}</button>)}</div>
+            <div className="flex flex-wrap gap-2">{(["normal", "important", "urgent"] as const).map((i) => <button key={i} aria-pressed={importance === i} onClick={() => { setImp(i); setPlan(null); }} className={chip(importance === i)}>{t.i[i]}</button>)}</div>
           </div>
         </div>
-        <button onClick={submit} disabled={!task.trim() || busy} className="pixel-btn mt-5 flex w-full items-center justify-center gap-2 bg-accent px-4 py-3 font-pixel text-lg text-accent-foreground disabled:opacity-50">
+        {!(plan && !plan.error) && <button onClick={submit} disabled={!task.trim() || busy} className="pixel-btn mt-5 flex w-full items-center justify-center gap-2 bg-accent px-4 py-3 font-pixel text-lg text-accent-foreground disabled:opacity-50">
           {busy && <Loader2 className="size-5 animate-spin" />}{busy ? t.thinking : t.go}
-        </button>
+        </button>}
         {plan?.error && <p className="mt-4 font-semibold text-destructive">{t.err[plan.error as keyof typeof t.err] ?? t.err.failed}</p>}
         {plan && !plan.error && (
           <div className="mt-5 flex flex-col gap-3">

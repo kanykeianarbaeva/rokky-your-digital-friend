@@ -35,3 +35,4 @@ use the editor.
 - AI step helper: server fn src/lib/steps.functions.ts (gateway SDK, openai/gpt-6-astra, structured JSON) — keeps prompts and key server-side.
 - Step-plan progression (complete step, next active, finished) lives in src/lib/plan.ts, tested in src/test/plan.test.ts; plan persists in `rokky-state-v1` under `plan` — keeps logic testable.
 - Theme (dark/light) persists in `rokky-state-v1` under `theme`; light palette is a `.light` override block in src/styles.css toggled on <html> — reuses the same tokens.
+- Multi-task list (add/toggle/remove/focus, any order) lives in src/lib/tasks.ts, tested in src/test/tasks.test.ts; persists in `rokky-state-v1` under `list` — keeps logic testable.
