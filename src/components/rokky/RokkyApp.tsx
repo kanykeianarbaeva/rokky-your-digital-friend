@@ -62,13 +62,14 @@ export function RokkyApp() {
   const giveReward = useCallback(() => {
     setReward((cur) => cur ?? { pet: pickReward(unlockedRef.current), n: Date.now() });
   }, []);
+  const hasTaskRef = useRef(false);
   const end = useRef<number>(0);
   useEffect(() => {
     if (!running) return;
     end.current = Date.now() + left * 1000;
     const id = setInterval(() => {
       const r = Math.round((end.current - Date.now()) / 1000);
-      if (r <= 0) { setLeft(0); setRunning(false); playChime(); if (mode === "focus") giveReward(); } else setLeft(r);
+      if (r <= 0) { setLeft(0); setRunning(false); playChime(); if (mode === "focus") { if (hasTaskRef.current) giveReward(); else { setStars((s) => s + BONUS_STARS); setConfetti((c) => c + 1); } } } else setLeft(r);
     }, 250);
     return () => clearInterval(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -103,6 +104,7 @@ export function RokkyApp() {
   };
   const pickStep = (i: number) => { if (plan) { setPlan({ ...plan, active: i }); switchMode("focus"); } };
   const activeStep = plan?.steps[plan.active];
+  hasTaskRef.current = plan ? !!activeStep && !activeStep.done : !!activeTask;
   const onHatch = () => {
     setConfetti((c) => c + 1);
     const p = reward?.pet;
