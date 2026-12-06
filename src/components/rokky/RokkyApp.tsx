@@ -79,25 +79,27 @@ export function RokkyApp() {
   const switchMode = (m: Mode) => { setMode(m); setRunning(false); setLeft(modeSeconds(m)); setWin(false); };
   const reset = () => { setRunning(false); setLeft(modeSeconds(mode)); };
   const complete = useCallback(() => {
+    if (done) return;
     setDone(true); setWin(true); setRunning(false); giveReward();
     setTimeout(() => setWin(false), 6000);
-  }, [giveReward]);
+  }, [giveReward, done]);
   const celebrate = () => { setWin(true); setRunning(false); giveReward(); setTimeout(() => setWin(false), 6000); };
   const toggle = (id: string) => { const r = toggleTask(list, id); setList(r.list); if (r.completed) celebrate(); };
   const addDraft = () => { if (!draft.trim()) return; setList(addTask(list, draft)); setDraft(""); };
   const activeTask = list.tasks.find((x) => x.id === list.active);
-  const finishGoal = () => { setList((l) => ({ tasks: l.tasks.map((x) => (x.title === title.trim() ? { ...x, done: true } : x)), active: l.active && l.tasks.find((x) => x.id === l.active)?.title === title.trim() ? l.tasks.find((x) => !x.done && x.title !== title.trim())?.id ?? null : l.active })); };
+  const finishGoal = () => { setList((l) => ({ tasks: l.tasks.map((x) => (x.title === title.trim() ? { ...x, done: true, rewarded: true } : x)), active: l.active && l.tasks.find((x) => x.id === l.active)?.title === title.trim() ? l.tasks.find((x) => !x.done && x.title !== title.trim())?.id ?? null : l.active })); };
   const finishStep = () => {
     if (!plan) return;
     const r = completeStep(plan);
     setPlan(r.plan);
-    if (r.finished) { finishGoal(); complete(); }
+    if (r.finished) { const already = list.tasks.some((x) => x.title === title.trim() && x.rewarded); finishGoal(); if (already) { setDone(true); setWin(true); setRunning(false); setTimeout(() => setWin(false), 6000); } else complete(); }
     else { playStep(); switchMode("focus"); }
   };
   const finishAll = () => {
     if (!plan) return;
     setPlan({ ...plan, steps: plan.steps.map((s) => ({ ...s, done: true })) });
-    finishGoal(); complete();
+    const already = list.tasks.some((x) => x.title === title.trim() && x.rewarded);
+    finishGoal(); if (already) setDone(true); else complete();
   };
   const pickStep = (i: number) => { if (plan) { setPlan({ ...plan, active: i }); switchMode("focus"); } };
   const activeStep = plan?.steps[plan.active];

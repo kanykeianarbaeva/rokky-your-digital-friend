@@ -19,4 +19,10 @@ describe("task list", () => {
     expect(removeTask(l, "1").active).toBe("3");
     l = clearDone(l); expect(l.tasks.map((t) => t.id)).toEqual(["1", "3"]);
   });
+  it("re-checking an already completed task earns no second reward", () => {
+    let l = toggleTask(base(), "1").list;
+    l = toggleTask(l, "1").list;
+    expect(l.tasks[0]?.done).toBe(false);
+    expect(toggleTask(l, "1").completed).toBe(false);
+  });
 });
