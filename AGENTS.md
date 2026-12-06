@@ -36,3 +36,4 @@ use the editor.
 - Step-plan progression (complete step, next active, finished) lives in src/lib/plan.ts, tested in src/test/plan.test.ts; plan persists in `rokky-state-v1` under `plan` — keeps logic testable.
 - Theme (dark/light) persists in `rokky-state-v1` under `theme`; light palette is a `.light` override block in src/styles.css toggled on <html> — reuses the same tokens.
 - Multi-task list (add/toggle/remove/focus, any order) lives in src/lib/tasks.ts, tested in src/test/tasks.test.ts; persists in `rokky-state-v1` under `list` — keeps logic testable.
+- What a finished focus session pays lives in src/lib/reward.ts (tested in src/test/reward.test.ts); the timer pays it once per session via a `paid` ref — keeps the reward rule testable apart from UI.

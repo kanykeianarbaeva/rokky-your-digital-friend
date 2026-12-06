@@ -7,6 +7,7 @@ import victory from "@/assets/rokky_victory.png.asset.json";
 import { formatTime, modeSeconds, sceneFor, type Mode, type Scene } from "@/lib/pomodoro";
 import { playChime, playStep } from "./chime";
 import { completeStep, doneCount, makePlan, type Plan } from "@/lib/plan";
+import { sessionReward } from "@/lib/reward";
 import { BONUS_STARS, pickReward, STARTER, type Pet } from "@/lib/collection";
 import { addTask, clearDone, removeTask, selectTask, toggleTask, type TaskList } from "@/lib/tasks";
 import { Collection } from "./Collection";
@@ -62,14 +63,20 @@ export function RokkyApp() {
   const giveReward = useCallback(() => {
     setReward((cur) => cur ?? { pet: pickReward(unlockedRef.current), n: Date.now() });
   }, []);
-  const hasTaskRef = useRef(false);
   const end = useRef<number>(0);
+  const paid = useRef(false);
   useEffect(() => {
     if (!running) return;
     end.current = Date.now() + left * 1000;
+    paid.current = false;
     const id = setInterval(() => {
       const r = Math.round((end.current - Date.now()) / 1000);
-      if (r <= 0) { setLeft(0); setRunning(false); playChime(); if (mode === "focus") { if (hasTaskRef.current) giveReward(); else { setStars((s) => s + BONUS_STARS); setConfetti((c) => c + 1); } } } else setLeft(r);
+      if (r <= 0) {
+        if (paid.current) return;
+        paid.current = true;
+        setLeft(0); setRunning(false); playChime();
+        if (mode === "focus") { const rw = sessionReward(); setStars((s) => s + rw.stars); setConfetti((c) => c + 1); }
+      } else setLeft(r);
     }, 250);
     return () => clearInterval(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -104,7 +111,6 @@ export function RokkyApp() {
   };
   const pickStep = (i: number) => { if (plan) { setPlan({ ...plan, active: i }); switchMode("focus"); } };
   const activeStep = plan?.steps[plan.active];
-  hasTaskRef.current = plan ? !!activeStep && !activeStep.done : !!activeTask;
   const onHatch = () => {
     setConfetti((c) => c + 1);
     const p = reward?.pet;
