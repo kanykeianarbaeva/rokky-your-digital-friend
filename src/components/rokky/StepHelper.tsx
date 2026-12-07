@@ -1,8 +1,9 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { Loader2, Target, X } from "lucide-react";
 import studying from "@/assets/rokky_studying.png.asset.json";
 import { breakIntoSteps, type StepPlan } from "@/lib/steps.functions";
+import { useDialogA11y } from "./useDialogA11y";
 
 type Lang = "en" | "ru";
 const L = {
@@ -20,6 +21,10 @@ export function StepHelper({ lang, initial, onClose, onPick }: { lang: Lang; ini
   const [importance, setImp] = useState<Imp>("normal");
   const [busy, setBusy] = useState(false);
   const [plan, setPlan] = useState<StepPlan | null>(null);
+  const dialogRef = useDialogA11y(onClose);
+  useEffect(() => {
+    if (plan) dialogRef.current?.focus({ preventScroll: true });
+  }, [plan, dialogRef]);
 
   const submit = async () => {
     if (!task.trim() || busy) return;
@@ -31,14 +36,14 @@ export function StepHelper({ lang, initial, onClose, onPick }: { lang: Lang; ini
   const chip = (on: boolean) => `pixel-btn px-3 py-1.5 font-pixel text-sm ${on ? "bg-secondary text-secondary-foreground" : "bg-muted"}`;
 
   return (
-    <div className="fixed inset-0 z-40 grid place-items-center overflow-y-auto bg-background/80 p-4" onClick={onClose}>
-      <div role="dialog" aria-label={t.title} className="pixel-box my-auto w-full max-w-2xl bg-card p-5 sm:p-6" onClick={(e) => e.stopPropagation()}>
-        <div className="mb-4 flex items-center justify-between gap-3 border-b-[3px] border-border pb-3">
+    <div className="fixed inset-0 z-40 grid place-items-center bg-background/85 p-3 sm:p-6" onClick={onClose}>
+      <div ref={dialogRef} role="dialog" aria-modal="true" aria-label={t.title} tabIndex={-1} className="pixel-box max-h-[calc(100dvh-1.5rem)] w-full max-w-2xl overflow-y-auto bg-card p-4 sm:max-h-[calc(100dvh-3rem)] sm:p-6" onClick={(e) => e.stopPropagation()}>
+        <div className="mb-4 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border-b-[3px] border-border pb-3">
           <div className="flex min-w-0 items-center gap-3">
             <img src={studying.url} alt="" className="pixel-box size-12 shrink-0 bg-background object-contain" />
-            <h3 className="truncate font-pixel text-xl text-primary">{t.title}</h3>
+            <h3 className="min-w-0 break-words font-pixel text-lg leading-relaxed text-primary sm:text-xl">{t.title}</h3>
           </div>
-          <button aria-label={t.close} onClick={onClose} className="pixel-btn grid size-9 shrink-0 place-items-center bg-muted"><X className="size-4" /></button>
+          <button data-autofocus aria-label={t.close} onClick={onClose} className="pixel-btn grid size-10 shrink-0 place-items-center bg-muted"><X className="size-4" /></button>
         </div>
         <div className="grid gap-4 sm:grid-cols-[1.2fr_1fr]">
           <label className="flex flex-col gap-2">
@@ -53,7 +58,7 @@ export function StepHelper({ lang, initial, onClose, onPick }: { lang: Lang; ini
             <div className="flex flex-wrap gap-2">{(["normal", "important", "urgent"] as const).map((i) => <button key={i} aria-pressed={importance === i} onClick={() => { setImp(i); setPlan(null); }} className={chip(importance === i)}>{t.i[i]}</button>)}</div>
           </div>
         </div>
-        {!(plan && !plan.error) && <button onClick={submit} disabled={!task.trim() || busy} className="pixel-btn mt-5 flex w-full items-center justify-center gap-2 bg-accent px-4 py-3 font-pixel text-lg text-accent-foreground disabled:opacity-50">
+        {!(plan && !plan.error) && <button onClick={submit} disabled={!task.trim() || busy} className="pixel-btn mt-5 flex w-full items-center justify-center gap-2 bg-accent px-3 py-3 text-center font-pixel text-base leading-relaxed text-accent-foreground disabled:opacity-50 sm:px-4 sm:text-lg">
           {busy && <Loader2 className="size-5 animate-spin" />}{busy ? t.thinking : t.go}
         </button>}
         {plan?.error && <p className="mt-4 font-semibold text-destructive">{t.err[plan.error as keyof typeof t.err] ?? t.err.failed}</p>}
@@ -71,7 +76,7 @@ export function StepHelper({ lang, initial, onClose, onPick }: { lang: Lang; ini
                 <button onClick={() => onPick(task.trim(), plan.steps.map((x) => x.title), i)} className="pixel-btn col-span-2 flex items-center justify-center gap-1 bg-primary px-3 py-2 font-pixel text-sm text-primary-foreground sm:col-span-1"><Target className="size-4" />{t.take}</button>
               </div>
             ))}
-            <button onClick={() => onPick(task.trim(), plan.steps.map((x) => x.title), 0)} className="pixel-btn bg-accent px-4 py-3 font-pixel text-lg text-accent-foreground">{t.all}</button>
+            <button onClick={() => onPick(task.trim(), plan.steps.map((x) => x.title), 0)} className="pixel-btn bg-accent px-3 py-3 font-pixel text-base leading-relaxed text-accent-foreground sm:px-4 sm:text-lg">{t.all}</button>
           </div>
         )}
       </div>

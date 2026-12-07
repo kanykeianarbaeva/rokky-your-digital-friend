@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Egg, Menu, Heart, Play, Pause, RotateCcw, Sparkles, X, Check, Lock, Moon, Sun, Plus, Trash2, Target } from "lucide-react";
+import { Egg, Menu, Heart, Play, Pause, RotateCcw, Sparkles, X, Check, Lock, Plus, Trash2, Target } from "lucide-react";
 import idle from "@/assets/rokky_idle_blueberry.png.asset.json";
 import studying from "@/assets/rokky_studying.png.asset.json";
 import tea from "@/assets/rokky_tea_break.png.asset.json";
@@ -12,6 +12,7 @@ import { BONUS_STARS, pickReward, STARTER, type Pet } from "@/lib/collection";
 import { addTask, clearDone, removeTask, selectTask, toggleTask, type TaskList } from "@/lib/tasks";
 import { Collection } from "./Collection";
 import { DurationSelect } from "./DurationSelect";
+import { MenuDrawer } from "./MenuDrawer";
 import { Reward } from "./Reward";
 import { StepHelper } from "./StepHelper";
 
@@ -64,6 +65,7 @@ export function RokkyApp() {
     if (loaded) localStorage.setItem(STORE, JSON.stringify({ title, done, unlocked, stars, lang, theme, plan, focusMin, list } satisfies Saved));
   }, [title, done, unlocked, stars, lang, theme, plan, focusMin, list, loaded]);
   useEffect(() => { const r = document.documentElement; r.classList.toggle("light", theme === "light"); r.classList.toggle("dark", theme === "dark"); }, [theme]);
+  useEffect(() => { document.documentElement.lang = lang; }, [lang]);
 
   const unlockedRef = useRef(unlocked);
   unlockedRef.current = unlocked;
@@ -131,7 +133,7 @@ export function RokkyApp() {
   return (
     <div className="min-h-screen text-foreground">
       {confetti > 0 && <Confetti key={confetti} />}
-      <header className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-5">
+      <header className="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-3 py-4 sm:flex sm:justify-between sm:px-4 sm:py-5">
         <div className="flex min-w-0 items-center gap-3">
           <div className="pixel-box grid size-11 shrink-0 place-items-center bg-secondary text-secondary-foreground"><Heart className="size-5 fill-current" /></div>
           <div className="min-w-0">
@@ -147,8 +149,8 @@ export function RokkyApp() {
         </div>
       </header>
 
-      <main className="mx-auto grid max-w-6xl gap-6 px-4 pb-10 lg:grid-cols-[1fr_1.4fr_1fr]">
-        <section className="pixel-box order-2 flex flex-col gap-4 bg-card p-5 lg:order-1">
+      <main className="mx-auto grid max-w-6xl gap-4 px-3 pb-8 sm:gap-6 sm:px-4 sm:pb-10 md:grid-cols-2 lg:grid-cols-[1fr_1.4fr_1fr]">
+        <section className="pixel-box order-2 flex flex-col gap-4 bg-card p-4 sm:p-5 lg:order-1">
 {plan ? (<>
           <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-2">
             <div className="pixel-box min-w-0 bg-background px-3 py-2">
@@ -208,7 +210,7 @@ export function RokkyApp() {
           </>)}
         </section>
 
-        <section className="pixel-box relative order-1 flex min-h-[380px] flex-col items-center justify-end overflow-hidden bg-[linear-gradient(180deg,var(--card),var(--background))] p-5 lg:order-2">
+        <section className="pixel-box relative order-1 flex min-h-[340px] flex-col items-center justify-end overflow-hidden bg-[linear-gradient(180deg,var(--card),var(--background))] p-4 sm:min-h-[380px] sm:p-5 md:col-span-2 lg:order-2 lg:col-span-1">
           {[[12, 15], [80, 10], [30, 30], [88, 40], [8, 55], [65, 22]].map(([x, y], i) => (
             <span key={i} className="animate-twinkle absolute size-2 bg-primary" style={{ left: `${x}%`, top: `${y}%`, animationDelay: `${i * 0.4}s` }} />
           ))}
@@ -216,10 +218,10 @@ export function RokkyApp() {
           <p className="pixel-box relative z-10 mt-3 bg-background px-4 py-2 text-center font-pixel text-base text-primary">{t.scenes[scene]}</p>
         </section>
 
-        <section className="pixel-box order-3 flex flex-col gap-4 bg-card p-5">
+        <section className="pixel-box order-3 flex flex-col gap-4 bg-card p-4 sm:p-5">
           <div className="grid grid-cols-3 gap-2">
             {(["focus", "short", "long"] as const).map((m) => (
-              <button key={m} onClick={() => switchMode(m)} className={`pixel-btn px-1 py-2 font-pixel text-xs leading-tight sm:text-sm ${mode === m ? "bg-primary text-primary-foreground" : "bg-muted"}`}>{t[m]}</button>
+              <button key={m} onClick={() => switchMode(m)} className={`pixel-btn min-h-11 px-1.5 py-2 font-pixel text-xs leading-snug sm:text-sm ${mode === m ? "bg-primary text-primary-foreground" : "bg-muted"}`}>{t[m]}</button>
             ))}
           </div>
           <div className="pixel-box bg-background py-8 text-center font-display text-4xl tracking-widest text-accent sm:text-5xl lg:text-4xl xl:text-5xl" aria-live="polite">{formatTime(left)}</div>
@@ -235,34 +237,13 @@ export function RokkyApp() {
           )}
         </section>
 
-        <section className="pixel-box order-4 grid gap-4 bg-muted p-5 sm:flex sm:items-center sm:justify-between lg:col-span-3">
-          <p className="flex min-w-0 items-center gap-3 font-pixel text-lg"><Sparkles className="size-6 shrink-0 text-secondary" />{t.help}</p>
+        <section className="pixel-box order-4 grid gap-4 bg-muted p-4 sm:flex sm:items-center sm:justify-between sm:p-5 md:col-span-2 lg:col-span-3">
+          <p className="flex min-w-0 items-center gap-3 font-pixel text-base leading-relaxed sm:text-lg"><Sparkles className="size-6 shrink-0 text-secondary" />{t.help}</p>
           <button onClick={() => setAi(true)} className="pixel-btn shrink-0 bg-primary px-5 py-3 font-pixel text-primary-foreground">{t.helpBtn}</button>
         </section>
       </main>
 
-      {menu && (
-        <div className="fixed inset-0 z-40 bg-black/50" onClick={() => setMenu(false)}>
-          <aside role="dialog" aria-label={t.menu} onClick={(e) => e.stopPropagation()} className="animate-drawer pixel-box absolute right-0 top-0 flex h-full w-72 max-w-[85vw] flex-col gap-5 bg-card p-5">
-            <div className="flex items-center justify-between border-b-[3px] border-border pb-3">
-              <h2 className="font-display text-lg text-primary">{t.menu}</h2>
-              <button aria-label={t.close} onClick={() => setMenu(false)} className="pixel-btn grid size-9 place-items-center bg-muted"><X className="size-4" /></button>
-            </div>
-            <div className="grid gap-2 border-b-[3px] border-border pb-5">
-              <p className="font-pixel text-sm text-muted-foreground">{t.theme}</p>
-              {([["dark", Moon], ["light", Sun]] as const).map(([k, I]) => (
-                <button key={k} aria-pressed={theme === k} onClick={() => setTheme(k)} className={`pixel-btn flex items-center gap-3 px-3 py-2 font-pixel ${theme === k ? "bg-primary text-primary-foreground" : "bg-muted"}`}><I className="size-5" />{t[k]}</button>
-              ))}
-            </div>
-            <div className="grid gap-2">
-              <p className="font-pixel text-sm text-muted-foreground">{t.lang}</p>
-              {(["en", "ru"] as const).map((l) => (
-                <button key={l} aria-pressed={lang === l} onClick={() => setLang(l)} className={`pixel-btn flex items-center gap-3 px-3 py-2 font-pixel ${lang === l ? "bg-secondary text-secondary-foreground" : "bg-muted"}`}><span className="border-[3px] border-border px-1 text-xs">{l.toUpperCase()}</span>{t.langNames[l]}</button>
-              ))}
-            </div>
-          </aside>
-        </div>
-      )}
+      {menu && <MenuDrawer lang={lang} theme={theme} t={t} onClose={() => setMenu(false)} onLang={setLang} onTheme={setTheme} />}
       {coll && <Collection unlocked={unlocked} stars={stars} t={t.coll} onClose={() => setColl(false)} />}
       {reward && <Reward key={reward.n} pet={reward.pet} bonus={BONUS_STARS} victoryUrl={victory.url} t={t.reward} onClose={() => setReward(null)} onHatch={onHatch} />}
       {ai && <StepHelper lang={lang} initial={plan ? title : activeTask?.title ?? ""} onClose={() => setAi(false)} onPick={(goal, steps, idx) => { setTitle(goal || steps[idx] || ""); setPlan(makePlan(steps, idx)); setDone(false); switchMode("focus"); setAi(false); }} />}
@@ -278,7 +259,7 @@ function Confetti() {
   return (
     <div className="pointer-events-none fixed inset-0 z-50 overflow-hidden" aria-hidden>
       {bits.map((b, i) => (
-        <span key={i} className="absolute -top-4" style={{ left: `${b.x}%`, width: b.s, height: b.s, background: b.c, animation: `confetti-fall ${b.dur}s ${b.d}s linear forwards` }} />
+        <span key={i} className="confetti-bit absolute -top-4" style={{ left: `${b.x}%`, width: b.s, height: b.s, background: b.c, animation: `confetti-fall ${b.dur}s ${b.d}s linear forwards` }} />
       ))}
     </div>
   );

@@ -109,6 +109,17 @@
     background-color: var(--color-background);
     color: var(--color-foreground);
   }
+
+  button:not(:disabled), [role="button"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: not-allowed;
+  }
+  :where(a, button, input, textarea, select, [role="option"]):focus-visible {
+    outline: 3px solid var(--ring);
+    outline-offset: 3px;
+  }
 }
 
 @utility pixel-box {
@@ -118,17 +129,26 @@
 @utility pixel-btn {
   border: 3px solid var(--border);
   box-shadow: var(--pixel-shadow-sm);
-  transition: transform 60ms, box-shadow 60ms;
-  &:active { transform: translateY(4px); box-shadow: 0 0 0 0 var(--border); }
+  transition: transform 60ms, box-shadow 60ms, filter 60ms;
+  @media (hover: hover) {
+    &:not(:disabled):hover { filter: brightness(1.07); transform: translateY(-1px); }
+  }
+  &:not(:disabled):active { transform: translateY(4px); box-shadow: 0 0 0 0 var(--border); }
 }
 @keyframes rokky-float { 0%,100% { transform: translateY(0) rotate(-1deg); } 50% { transform: translateY(-12px) rotate(1deg); } }
 @keyframes confetti-fall { to { transform: translateY(110vh) rotate(720deg); opacity: 0.8; } }
 @keyframes twinkle { 50% { opacity: 0.2; } }
 @utility animate-rokky { animation: rokky-float 3.2s ease-in-out infinite; }
 @utility animate-twinkle { animation: twinkle 2.4s steps(2) infinite; }
-@media (prefers-reduced-motion: reduce) { .animate-rokky, .animate-twinkle { animation: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .animate-rokky, .animate-twinkle, .animate-drawer, .animate-egg, .animate-pop { animation: none; }
+  .pixel-btn { transition: none; }
+  .confetti-bit { display: none; }
+}
 body { font-family: var(--font-sans); background-image: radial-gradient(circle at 20% 0%, oklch(0.3 0.12 280) 0, transparent 50%); }
 .pixelated { image-rendering: pixelated; }
+.pet-silhouette { filter: brightness(0) invert(1); opacity: 0.18; }
+.light .pet-silhouette { filter: brightness(0); opacity: 0.16; }
 @keyframes egg-wobble { 0%,100% { transform: translateY(0) rotate(0); } 20% { transform: translateY(-14px) rotate(-12deg); } 40% { transform: translateY(0) rotate(10deg); } 60% { transform: translateY(-8px) rotate(-8deg); } 80% { transform: rotate(6deg); } }
 @keyframes pop-in { 0% { transform: scale(0.2); opacity: 0; } 70% { transform: scale(1.15); } 100% { transform: scale(1); opacity: 1; } }
 @utility animate-egg { animation: egg-wobble 0.9s steps(6) infinite; }
@@ -140,13 +160,13 @@ body { font-family: var(--font-sans); background-image: radial-gradient(circle a
   --card-foreground: oklch(0.28 0.08 285);
   --popover: oklch(0.99 0.01 300);
   --popover-foreground: oklch(0.28 0.08 285);
-  --primary: oklch(0.62 0.15 293);
+  --primary: oklch(0.55 0.15 293);
   --primary-foreground: oklch(0.99 0.01 300);
-  --secondary: oklch(0.72 0.14 350);
+  --secondary: oklch(0.55 0.14 350);
   --secondary-foreground: oklch(0.2 0.04 285);
   --muted: oklch(0.9 0.04 295);
   --muted-foreground: oklch(0.45 0.06 285);
-  --accent: oklch(0.62 0.13 250);
+  --accent: oklch(0.55 0.13 250);
   --accent-foreground: oklch(0.99 0.01 300);
   --border: oklch(0.3 0.07 285);
   --input: oklch(0.94 0.03 295);
