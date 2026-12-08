@@ -98,6 +98,10 @@
   --ring: oklch(0.81 0.1 293);
   --pixel-shadow: 4px 4px 0 0 var(--border);
   --pixel-shadow-sm: 3px 3px 0 0 var(--border);
+  --welcome-sky: oklch(0.17 0.045 285);
+  --welcome-star: oklch(0.9 0.065 295);
+  --welcome-star-accent: oklch(0.8 0.1 255);
+  --guide-glow: color-mix(in oklab, var(--accent) 30%, transparent);
 }
 
 @layer base {
@@ -182,3 +186,20 @@ body { font-family: var(--font-sans); background-image: radial-gradient(circle a
 .light body { background-image: radial-gradient(circle at 20% 0%, oklch(0.9 0.06 300) 0, transparent 50%); }
 @keyframes drawer-in { from { transform: translateX(100%); } }
 @utility animate-drawer { animation: drawer-in 0.25s steps(5) both; }
+
+.rokky-welcome { background: var(--welcome-sky); }
+.welcome-star { width: 3px; height: 3px; background: var(--welcome-star); }
+.welcome-star:nth-child(3n) { background: var(--welcome-star-accent); }
+.welcome-star-cross { width: 5px; height: 5px; box-shadow: 0 -5px var(--welcome-star), 0 5px var(--welcome-star), -5px 0 var(--welcome-star), 5px 0 var(--welcome-star); }
+.guide-active { padding-bottom: 310px; }
+.guide-bubble::before { content: ""; position: absolute; top: -10px; left: 32px; width: 18px; height: 18px; transform: rotate(45deg); background: var(--background); border-top: 3px solid var(--border); border-left: 3px solid var(--border); }
+[data-guide] { scroll-margin-block: 24px 310px; }
+[data-guide-active="tasks"] [data-guide="tasks"],
+[data-guide-active="timer"] [data-guide="timer"],
+[data-guide-active="collection"] [data-guide="collection"],
+[data-guide-active="helper"] [data-guide="helper"],
+[data-guide-active="menu"] [data-guide="menu"] {
+  outline: 4px solid var(--accent);
+  outline-offset: 5px;
+  box-shadow: 0 0 0 10px var(--guide-glow), var(--pixel-shadow);
+}

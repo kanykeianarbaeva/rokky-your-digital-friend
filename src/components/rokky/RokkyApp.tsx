@@ -15,7 +15,7 @@ import { DurationSelect } from "./DurationSelect";
 import { MenuDrawer } from "./MenuDrawer";
 import { Reward } from "./Reward";
 import { StepHelper } from "./StepHelper";
-import { WelcomeBubble } from "./WelcomeBubble";
+import { GUIDE_TARGETS, WelcomeBubble, WelcomeScreen } from "./WelcomeBubble";
 
 type Lang = "en" | "ru";
 const T = {
@@ -53,6 +53,10 @@ export function RokkyApp() {
   const [menu, setMenu] = useState(false);
   const [ai, setAi] = useState(false);
   const [theme, setTheme] = useState<"dark" | "light">("dark");
+  const [welcome, setWelcome] = useState(true);
+  const [guideStep, setGuideStep] = useState<number | null>(null);
+  const enterSite = useCallback(() => { setWelcome(false); setGuideStep(0); }, []);
+  const closeGuide = useCallback(() => setGuideStep(null), []);
   const t = T[lang];
 
   useEffect(() => {
@@ -131,8 +135,10 @@ export function RokkyApp() {
   };
   const scene = sceneFor(mode, running, win);
 
+  if (welcome) return <WelcomeScreen lang={lang} onEnter={enterSite} />;
+
   return (
-    <div className="min-h-screen text-foreground">
+    <div data-guide-active={guideStep === null ? undefined : GUIDE_TARGETS[guideStep]} className={`min-h-screen text-foreground ${guideStep === null ? "" : "guide-active"}`}>
       {confetti > 0 && <Confetti key={confetti} />}
       <header className="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-3 py-4 sm:flex sm:justify-between sm:px-4 sm:py-5">
         <div className="flex min-w-0 items-center gap-3">
@@ -143,15 +149,15 @@ export function RokkyApp() {
           </div>
         </div>
         <div className="relative flex shrink-0 items-center gap-2">
-          <button aria-label={t.collection} title={t.collection} onClick={() => setColl(true)} className="pixel-btn flex h-11 items-center gap-1 bg-card px-3 font-pixel text-accent">
+          <button data-guide="collection" aria-label={t.collection} title={t.collection} onClick={() => setColl(true)} className="pixel-btn flex h-11 items-center gap-1 bg-card px-3 font-pixel text-accent">
             <Egg className="size-5" /><span>{unlocked.length}</span>
           </button>
-          <button aria-label={t.menu} onClick={() => setMenu(true)} className="pixel-btn grid size-11 place-items-center bg-primary text-primary-foreground"><Menu className="size-5" /></button>
+          <button data-guide="menu" aria-label={t.menu} onClick={() => setMenu(true)} className="pixel-btn grid size-11 place-items-center bg-primary text-primary-foreground"><Menu className="size-5" /></button>
         </div>
       </header>
 
       <main className="mx-auto grid max-w-6xl gap-4 px-3 pb-8 sm:gap-6 sm:px-4 sm:pb-10 md:grid-cols-2 lg:grid-cols-[1fr_1.4fr_1fr]">
-        <section className="pixel-box order-2 flex flex-col gap-4 bg-card p-4 sm:p-5 lg:order-1">
+        <section data-guide="tasks" className="pixel-box order-2 flex flex-col gap-4 bg-card p-4 sm:p-5 lg:order-1">
 {plan ? (<>
           <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-2">
             <div className="pixel-box min-w-0 bg-background px-3 py-2">
@@ -215,12 +221,11 @@ export function RokkyApp() {
           {[[12, 15], [80, 10], [30, 30], [88, 40], [8, 55], [65, 22]].map(([x, y], i) => (
             <span key={i} className="animate-twinkle absolute size-2 bg-primary" style={{ left: `${x}%`, top: `${y}%`, animationDelay: `${i * 0.4}s` }} />
           ))}
-          <WelcomeBubble lang={lang} />
           <img src={SPRITES[scene]} alt={t.scenes[scene]} fetchPriority="high" className="animate-rokky relative z-10 w-full max-w-[340px] select-none drop-shadow-[0_10px_0_var(--border)]" draggable={false} />
           <p className="pixel-box relative z-10 mt-3 bg-background px-4 py-2 text-center font-pixel text-base text-primary">{t.scenes[scene]}</p>
         </section>
 
-        <section className="pixel-box order-3 flex flex-col gap-4 bg-card p-4 sm:p-5">
+        <section data-guide="timer" className="pixel-box order-3 flex flex-col gap-4 bg-card p-4 sm:p-5">
           <div className="grid grid-cols-3 gap-2">
             {(["focus", "short", "long"] as const).map((m) => (
               <button key={m} onClick={() => switchMode(m)} className={`pixel-btn min-h-11 px-1.5 py-2 font-pixel text-xs leading-snug sm:text-sm ${mode === m ? "bg-primary text-primary-foreground" : "bg-muted"}`}>{t[m]}</button>
@@ -239,11 +244,13 @@ export function RokkyApp() {
           )}
         </section>
 
-        <section className="pixel-box order-4 grid gap-4 bg-muted p-4 sm:flex sm:items-center sm:justify-between sm:p-5 md:col-span-2 lg:col-span-3">
+        <section data-guide="helper" className="pixel-box order-4 grid gap-4 bg-muted p-4 sm:flex sm:items-center sm:justify-between sm:p-5 md:col-span-2 lg:col-span-3">
           <p className="flex min-w-0 items-center gap-3 font-pixel text-base leading-relaxed sm:text-lg"><Sparkles className="size-6 shrink-0 text-secondary" />{t.help}</p>
           <button onClick={() => setAi(true)} className="pixel-btn shrink-0 bg-primary px-5 py-3 font-pixel text-primary-foreground">{t.helpBtn}</button>
         </section>
       </main>
+
+      {guideStep !== null && !menu && !coll && !reward && !ai && <WelcomeBubble lang={lang} step={guideStep} onStep={setGuideStep} onClose={closeGuide} />}
 
       {menu && <MenuDrawer lang={lang} theme={theme} t={t} onClose={() => setMenu(false)} onLang={setLang} onTheme={setTheme} />}
       {coll && <Collection unlocked={unlocked} stars={stars} t={t.coll} onClose={() => setColl(false)} />}
