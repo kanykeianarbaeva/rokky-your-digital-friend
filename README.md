@@ -1,14 +1,52 @@
-# Welcome to your Lovable project
+# Rokky Your Digital Friend
+
+Собери первый экран тёмной темы Pomodoro-таймера "Rokky: your digital friend" в ретро-пиксельном стиле с четырьмя прикрепленными спрайтами Рокки и базовым функционалом таймера.
+
+Визуальный стиль и палитра:
+- Пастельная тёмная тема: глубокий индиго/ночное черничное небо (#151528, #1e1b4b), мягкие пастельно-лавандовые, нежно-розовые и голубые акценты (#c4b5fd, #fbcfe8, #93c5fd).
+- Эстетика ретро-игры: пиксельные объемные рамки (border-box с тенями в 3-4px), пиксельные кнопки в стиле игровой консоли с эффектом нажатия (active:translate-y-1).
+- Типографика: ретро-пиксельный шрифт (Pixelify Sans / Press Start 2P) для таймера, заголовков и кнопок; чистый читаемый шрифт Nunito для текста задач и описаний.
+
+Ассеты Рокки (использовать прикрепленные файлы):
+1. Ожидание (Idle): прикрепленный спрайт Рокки в очках
+2. Учёба (Studying): прикрепленный спрайт Рокки за партой с книгами и лампой
+3. Перерыв (Break): прикрепленный спрайт Рокки в кресле с чаем и пледом
+4. Победа (Victory): прикрепленный спрайт ликующего Рокки в прыжке с яйцом и искрами
+
+Структура главной страницы:
+1. Хедер:
+   - Логотип "Rokky" с милой пиксельной иконкой/сердечком
+   - Слоган: "your digital friend"
+   - Справа: кнопка-иконка яйца (коллекция) и кнопка меню (гамбургер / ретро-иконка) с переключателем языка RU/EN.
+2. Центральная игровая зона (3 блока):
+   - Слева: плашка "Текущая задача" (Focus Task) с возможностью ввести название задачи, чекбоксом выполнения и кнопкой "Завершить задачу" (Complete Task).
+   - По центру: сцена с Рокки. Большой интерактивный блок-витрина с персонажем:
+     * При статусе "Ожидание" показывается спрайт Idle.
+     * При запущенном таймере фокуса автоматически включается спрайт Studying (Рокки за партой).
+     * Во время перерыва показывается спрайт Break (Рокки пьет чай).
+     * При нажатии "Завершить задачу" срабатывает состояние победы Victory (прыжок с яйцом) и сыпется пиксельное конфетти!
+     * Добавь легкую живую CSS-анимацию покачивания/левитации персонажа.
+   - Справа: ретро-консоль таймера Pomodoro:
+     * Крупные пиксельные цифры (минуты:секунды).
+     * Переключатели режимов: Фокус (25 мин), Короткий перерыв (5 мин), Длинный перерыв (15 мин).
+     * Кнопки управления: "Старт", "Пауза", "Сброс".
+     * Звуковой 8-битный ретро-сигнал по окончании сессии через Web Audio API.
+3. Нижний блок помощи:
+   - Плашка "Трудности с фокусом? Разбей задачу на шаги с Рокки" с кнопкой открытия окна AI-помощника.
+
+Сделай интерфейс полностью отзывчивым (отличный вид как на широких экранах, так и на мобильных устройствах) и с сохранением состояния задач в LocalStorage.
 
 This project was built with [Lovable](https://lovable.dev).
 
+**Live app**: https://rokky-your-digital-friend.lovable.app
+
 ## Build with Lovable
 
-Open your project in the [Lovable editor](https://lovable.dev) and keep building.
+Continue developing this project in the [Lovable editor](https://lovable.dev/projects/d7cc9937-a06b-40c5-9eea-d4f76b81725d).
 
 - **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: connect the project to GitHub and every change made in Lovable is committed straight to your repository.
-- **Full ownership**: this code is yours. Push to your repository and your changes sync back into Lovable, ready for your next prompt.
+- **Stay in sync**: every change made in Lovable is committed straight to this repository.
+- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
 
 ## Development
 
@@ -20,10 +58,3 @@ cd <repository-name>
 npm i
 npm run dev
 ```
-
-## Built with
-
-- TanStack Start
-- TypeScript
-- React
-- Tailwind CSS
