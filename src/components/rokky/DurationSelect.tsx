@@ -45,7 +45,7 @@ export function DurationSelect({ value, title, options, onChange }: {
         aria-label={title}
         onClick={() => setOpen((o) => !o)}
         onKeyDown={(e) => { if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); if (!open) setOpen(true); else move(e.key === "ArrowDown" ? 1 : -1); } }}
-        className="pixel-btn flex w-full items-center justify-between gap-2 bg-muted px-3 py-2.5 font-pixel text-sm"
+        className="pixel-btn flex w-full items-center justify-between gap-2 bg-muted px-3 py-2.5 font-sans text-base font-semibold leading-6 tabular-nums"
       >
         <span className="min-w-0 truncate text-left">{title}: {current?.label}</span>
         <ChevronDown className={`size-4 shrink-0 transition-transform ${open ? "rotate-180" : ""}`} />
@@ -59,7 +59,7 @@ export function DurationSelect({ value, title, options, onChange }: {
                 role="option"
                 aria-selected={o.minutes === value}
                 onClick={() => choose(o.minutes)}
-                className={`pixel-btn w-full px-2 py-2 text-left font-pixel text-sm ${o.minutes === value ? "bg-primary text-primary-foreground" : "bg-muted"}`}
+                className={`pixel-btn w-full px-2 py-2 text-left font-sans text-base font-semibold leading-6 tabular-nums ${o.minutes === value ? "bg-primary text-primary-foreground" : "bg-muted"}`}
               >
                 {o.label}
               </button>
