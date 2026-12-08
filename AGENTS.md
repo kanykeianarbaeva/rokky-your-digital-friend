@@ -39,3 +39,4 @@ use the editor.
 - What a finished focus session pays lives in src/lib/reward.ts (tested in src/test/reward.test.ts); the timer pays it once per session via a `paid` ref — keeps the reward rule testable apart from UI.
 - Focus lengths the user may pick live in src/lib/pomodoro.ts (`FOCUS_CHOICES`, `isFocusChoice`, tested in src/test/pomodoro.test.ts) and the pick persists in `rokky-state-v1` under `focusMin` — keeps the choice validated and restorable apart from the UI.
 - Scope readable Russian UI typography through `.font-pixel:lang(ru)` and use the sans token for duration choices — fixes small glyph readability without changing Latin branding, the large timer or pixel frames.
+- Keep Rokky's bilingual welcome and short guide in the presentational WelcomeBubble component — adding guidance must not change timer, tasks or reward state.

@@ -15,6 +15,7 @@ import { DurationSelect } from "./DurationSelect";
 import { MenuDrawer } from "./MenuDrawer";
 import { Reward } from "./Reward";
 import { StepHelper } from "./StepHelper";
+import { WelcomeBubble } from "./WelcomeBubble";
 
 type Lang = "en" | "ru";
 const T = {
@@ -214,6 +215,7 @@ export function RokkyApp() {
           {[[12, 15], [80, 10], [30, 30], [88, 40], [8, 55], [65, 22]].map(([x, y], i) => (
             <span key={i} className="animate-twinkle absolute size-2 bg-primary" style={{ left: `${x}%`, top: `${y}%`, animationDelay: `${i * 0.4}s` }} />
           ))}
+          <WelcomeBubble lang={lang} />
           <img src={SPRITES[scene]} alt={t.scenes[scene]} fetchPriority="high" className="animate-rokky relative z-10 w-full max-w-[340px] select-none drop-shadow-[0_10px_0_var(--border)]" draggable={false} />
           <p className="pixel-box relative z-10 mt-3 bg-background px-4 py-2 text-center font-pixel text-base text-primary">{t.scenes[scene]}</p>
         </section>
